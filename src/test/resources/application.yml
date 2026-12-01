@@ -12,6 +12,10 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: http://localhost/jwks
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      auto-create: false           # en los tests no se intenta crear topicos en un broker real
 
 app:
   rabbit:
@@ -20,3 +24,13 @@ app:
     routing-key:
       pedido-creado: pedido.creado
       pedido-estado: pedido.estado.cambiado
+  kafka:
+    topics:
+      eventos:
+        name: pedidos.eventos
+        partitions: 3
+        replicas: 3
+      estado:
+        name: pedidos.estado
+        partitions: 3
+        replicas: 3

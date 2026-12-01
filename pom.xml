@@ -49,6 +49,12 @@
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
 
+        <!-- Kafka (EP5): starter de Boot 4 = spring-kafka + autoconfiguracion (KafkaAdmin para los NewTopic) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+
         <!-- Validación de DTOs -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -38,3 +38,5 @@ build/
 *.log
 *.jar
 application-local.yml
+# Herramienta de migracion Java
+.github/modernize/
