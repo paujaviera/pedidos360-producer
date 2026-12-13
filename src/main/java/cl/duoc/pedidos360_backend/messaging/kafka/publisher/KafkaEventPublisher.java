@@ -1,6 +1,7 @@
 package cl.duoc.pedidos360_backend.messaging.kafka.publisher;
 
 import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,8 +13,8 @@ import cl.duoc.pedidos360_backend.messaging.kafka.dto.PedidoKafkaEvent;
 
 /**
  * Publica los eventos de pedidos en Kafka.
- * Es "mejor esfuerzo": cualquier falla se registra pero NUNCA se propaga, de modo que
- * la creacion del pedido y el flujo RabbitMQ existente no se ven afectados.
+ * publicarOrThrow() es el camino que usa el outbox (propaga errores para poder reintentar).
+ * publicarCreado()/publicarCambioEstado() son "mejor esfuerzo": registran la falla pero no la propagan.
  */
 @Component
 public class KafkaEventPublisher {
@@ -26,6 +27,10 @@ public class KafkaEventPublisher {
     private final KafkaTemplate<String, PedidoKafkaEvent> template;
     private final String topicEventos;
     private final String topicEstado;
+
+    /** Espera maxima por confirmacion de cada envio sincrono (usado por el outbox). */
+    @Value("${app.outbox.send-timeout-ms:5000}")
+    private long sendTimeoutMs = 5000;
 
     public KafkaEventPublisher(
             KafkaTemplate<String, PedidoKafkaEvent> template,
@@ -42,6 +47,17 @@ public class KafkaEventPublisher {
 
     public void publicarCambioEstado(Long id, String producto, String estado) {
         publicar(PEDIDO_ESTADO_CAMBIADO, id, producto, estado);
+    }
+
+    /**
+     * Publica el evento en ambos topicos y espera la confirmacion de Kafka.
+     * A diferencia de publicarCreado/publicarCambioEstado, SI propaga el error para que el
+     * outbox sepa que debe reintentar.
+     */
+    public void publicarOrThrow(PedidoKafkaEvent evento) throws Exception {
+        String key = String.valueOf(evento.id());
+        template.send(topicEventos, key, evento).get(sendTimeoutMs, TimeUnit.MILLISECONDS);
+        template.send(topicEstado, key, evento).get(sendTimeoutMs, TimeUnit.MILLISECONDS);
     }
 
     private void publicar(String tipoEvento, Long id, String producto, String estado) {

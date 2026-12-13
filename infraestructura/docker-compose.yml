@@ -1,4 +1,4 @@
-﻿services:
+services:
   rabbit1:
     image: rabbitmq:3-management
     container_name: rabbit1
@@ -48,7 +48,7 @@
     image: mysql:8
     container_name: pedidos360-mysql
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-Pedidos360_Secure2026!}"
       MYSQL_DATABASE: pedidos360
     ports:
       - "3306:3306"

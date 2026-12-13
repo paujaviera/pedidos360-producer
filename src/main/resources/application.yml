@@ -51,3 +51,10 @@ app:
       max-block-ms: 1500           # si Kafka cae, cada envio espera como maximo 1,5 s (RabbitMQ no se afecta)
       request-timeout-ms: 5000
       delivery-timeout-ms: 15000
+  outbox:                          # eventos Kafka pendientes de reenvio (patron outbox)
+    intervalo-ms: 5000             # cada cuanto se reintentan los pendientes
+    retraso-inicial-ms: 10000
+    gracia-ms: 5000                # un evento nuevo lo publica el envio inmediato; el reenvio lo toma pasado este tiempo
+    lote: 50
+    max-intentos: 100              # luego pasa a FALLIDO
+    send-timeout-ms: 5000

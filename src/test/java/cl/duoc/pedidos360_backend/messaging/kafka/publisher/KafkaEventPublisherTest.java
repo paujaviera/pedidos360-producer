@@ -2,6 +2,7 @@ package cl.duoc.pedidos360_backend.messaging.kafka.publisher;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -67,5 +68,26 @@ class KafkaEventPublisherTest {
                 .thenThrow(new RuntimeException("broker caido"));
 
         assertDoesNotThrow(() -> publisher.publicarCreado(1L, "Notebook", "CREADO"));
+    }
+
+    @Test
+    void publicarOrThrowEnviaAmbosTopicosYEsperaConfirmacion() throws Exception {
+        when(template.send(anyString(), anyString(), any(PedidoKafkaEvent.class)))
+                .thenReturn(CompletableFuture.completedFuture(null));
+        PedidoKafkaEvent evento = new PedidoKafkaEvent(9L, "Notebook", "CREADO", java.time.Instant.now(), "PEDIDO_CREADO");
+
+        publisher.publicarOrThrow(evento);
+
+        verify(template).send(eq("pedidos.eventos"), eq("9"), eq(evento));
+        verify(template).send(eq("pedidos.estado"), eq("9"), eq(evento));
+    }
+
+    @Test
+    void publicarOrThrowSiPropagaElErrorParaQueElOutboxReintente() {
+        when(template.send(anyString(), anyString(), any(PedidoKafkaEvent.class)))
+                .thenThrow(new RuntimeException("broker caido"));
+        PedidoKafkaEvent evento = new PedidoKafkaEvent(9L, "Notebook", "CREADO", java.time.Instant.now(), "PEDIDO_CREADO");
+
+        assertThrows(RuntimeException.class, () -> publisher.publicarOrThrow(evento));
     }
 }

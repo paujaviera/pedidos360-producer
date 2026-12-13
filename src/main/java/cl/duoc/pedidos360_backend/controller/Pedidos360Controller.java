@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +34,11 @@ public class Pedidos360Controller {
         return pedidoService.listar();
     }
 
+    @GetMapping("/{id}")
+    public Map<String, Object> obtenerPedidoPorId(@PathVariable long id) {
+        return pedidoService.obtenerPorId(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> crearPedido(@Valid @RequestBody PedidoRequest request) {
@@ -43,5 +49,11 @@ public class Pedidos360Controller {
     public Map<String, Object> cambiarEstado(@PathVariable long id,
                                              @Valid @RequestBody EstadoRequest request) {
         return pedidoService.cambiarEstado(id, request.estado());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminarPedido(@PathVariable long id) {
+        pedidoService.eliminar(id);
     }
 }
