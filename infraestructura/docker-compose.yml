@@ -48,7 +48,7 @@ services:
     image: mysql:8
     container_name: pedidos360-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-Pedidos360_Secure2026!}"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:?Debe definir DB_PASSWORD}"
       MYSQL_DATABASE: pedidos360
     ports:
       - "3306:3306"
